@@ -134,6 +134,15 @@ const PapersList = () => {
                     <button className="btn btn-success" style={{ width: '100%' }} onClick={() => handleExportPDF(paper.id, true)} data-testid={`export-answers-${paper.id}`}>
                       ✓ Download Answer Key
                     </button>
+                    <a 
+                      href={`${API}/papers/${paper.id}/export-pdf?answer_key=false`} 
+                      download 
+                      className="btn btn-secondary" 
+                      style={{ width: '100%', textDecoration: 'none', textAlign: 'center', display: 'block', padding: '10px' }}
+                      data-testid={`direct-download-${paper.id}`}
+                    >
+                      🔗 Direct Download Link
+                    </a>
                   </div>
                 </div>
 
