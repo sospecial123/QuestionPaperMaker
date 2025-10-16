@@ -9,6 +9,10 @@ const API = `${BACKEND_URL}/api`;
 const PapersList = () => {
   const [papers, setPapers] = useState([]);
   const [loading, setLoading] = useState(true);
+  
+  // Debug: Log the API URL
+  console.log('BACKEND_URL:', BACKEND_URL);
+  console.log('API:', API);
 
   useEffect(() => {
     loadPapers();
