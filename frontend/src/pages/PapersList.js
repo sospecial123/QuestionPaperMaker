@@ -36,18 +36,28 @@ const PapersList = () => {
       });
 
       // Check if response is actually a PDF
-      if (res.data.type === 'application/pdf' || res.data.size > 0) {
+      if (res.data && res.data.size > 0) {
+        // Create blob with explicit PDF type
+        const blob = new Blob([res.data], { type: 'application/pdf' });
+        const url = window.URL.createObjectURL(blob);
+        
         // Create download link
-        const url = window.URL.createObjectURL(new Blob([res.data]));
         const link = document.createElement('a');
         link.href = url;
-        link.setAttribute('download', `paper_${paperId}_${answerKey ? 'answer_key' : 'questions'}.pdf`);
+        link.download = `paper_${paperId}_${answerKey ? 'answer_key' : 'questions'}.pdf`;
+        link.style.display = 'none';
+        
+        // Add to document, click, and remove
         document.body.appendChild(link);
         link.click();
-        link.remove();
-        window.URL.revokeObjectURL(url);
         
-        toast.success("PDF downloaded successfully");
+        // Cleanup after a short delay
+        setTimeout(() => {
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(url);
+        }, 100);
+        
+        toast.success(`PDF downloaded! Check your Downloads folder.`);
       } else {
         throw new Error("Invalid PDF response");
       }
