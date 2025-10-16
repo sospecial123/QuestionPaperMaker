@@ -132,8 +132,9 @@ const PapersList = () => {
                 <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '16px' }}>
                   <p style={{ fontSize: '13px', color: '#718096', marginBottom: '12px' }}>Export Options:</p>
                   <div style={{ display: 'flex', gap: '8px', flexDirection: 'column' }}>
+                    {/* Direct hardcoded URL for testing */}
                     <a 
-                      href={`${API}/papers/${paper.id}/export-pdf?answer_key=false`} 
+                      href={`https://examcrafter-4.preview.emergentagent.com/api/papers/${paper.id}/export-pdf?answer_key=false`} 
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn-primary" 
@@ -143,7 +144,7 @@ const PapersList = () => {
                       👁️ Open Question Paper (New Tab)
                     </a>
                     <a 
-                      href={`${API}/papers/${paper.id}/export-pdf?answer_key=true`} 
+                      href={`https://examcrafter-4.preview.emergentagent.com/api/papers/${paper.id}/export-pdf?answer_key=true`} 
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn-success" 
@@ -153,7 +154,7 @@ const PapersList = () => {
                       👁️ Open Answer Key (New Tab)
                     </a>
                     <a 
-                      href={`${API}/papers/${paper.id}/export-pdf?answer_key=false`} 
+                      href={`https://examcrafter-4.preview.emergentagent.com/api/papers/${paper.id}/export-pdf?answer_key=false`} 
                       download={`${paper.title.replace(/\s+/g, '_')}_questions.pdf`}
                       className="btn btn-secondary" 
                       style={{ width: '100%', textDecoration: 'none', textAlign: 'center', display: 'block', padding: '10px' }}
@@ -162,7 +163,7 @@ const PapersList = () => {
                       ⬇️ Download Question Paper
                     </a>
                     <a 
-                      href={`${API}/papers/${paper.id}/export-pdf?answer_key=true`} 
+                      href={`https://examcrafter-4.preview.emergentagent.com/api/papers/${paper.id}/export-pdf?answer_key=true`} 
                       download={`${paper.title.replace(/\s+/g, '_')}_answer_key.pdf`}
                       className="btn btn-secondary" 
                       style={{ width: '100%', textDecoration: 'none', textAlign: 'center', display: 'block', padding: '10px' }}
@@ -170,6 +171,13 @@ const PapersList = () => {
                     >
                       ⬇️ Download Answer Key
                     </a>
+                    {/* Debug info */}
+                    <div style={{ fontSize: '10px', color: '#999', marginTop: '8px', padding: '8px', background: '#f5f5f5', borderRadius: '4px' }}>
+                      <strong>Test URL:</strong><br/>
+                      <a href={`https://examcrafter-4.preview.emergentagent.com/api/papers/${paper.id}/export-pdf?answer_key=false`} target="_blank" rel="noopener noreferrer" style={{ wordBreak: 'break-all', fontSize: '9px' }}>
+                        {`https://examcrafter-4.preview.emergentagent.com/api/papers/${paper.id}/export-pdf?answer_key=false`}
+                      </a>
+                    </div>
                   </div>
                 </div>
 
