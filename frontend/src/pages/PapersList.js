@@ -35,19 +35,37 @@ const PapersList = () => {
         responseType: 'blob'
       });
 
-      // Create download link
-      const url = window.URL.createObjectURL(new Blob([res.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `paper_${paperId}_${answerKey ? 'answer_key' : 'questions'}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      
-      toast.success("PDF downloaded successfully");
+      // Check if response is actually a PDF
+      if (res.data.type === 'application/pdf' || res.data.size > 0) {
+        // Create download link
+        const url = window.URL.createObjectURL(new Blob([res.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `paper_${paperId}_${answerKey ? 'answer_key' : 'questions'}.pdf`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+        
+        toast.success("PDF downloaded successfully");
+      } else {
+        throw new Error("Invalid PDF response");
+      }
     } catch (error) {
       console.error("Error exporting PDF:", error);
-      toast.error(error.response?.data?.detail || "Failed to generate PDF");
+      
+      // Handle blob error responses
+      if (error.response && error.response.data instanceof Blob) {
+        const text = await error.response.data.text();
+        try {
+          const jsonError = JSON.parse(text);
+          toast.error(jsonError.detail || "Failed to generate PDF");
+        } catch {
+          toast.error("Failed to generate PDF. Please try again.");
+        }
+      } else {
+        toast.error(error.response?.data?.detail || error.message || "Failed to generate PDF");
+      }
     }
   };
 
