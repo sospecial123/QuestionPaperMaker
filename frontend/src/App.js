@@ -26,6 +26,7 @@ function App() {
             <Route path="create-paper" element={<PaperCreator />} />
             <Route path="branding" element={<BrandingSettings />} />
             <Route path="pdf-import" element={<PDFImport />} />
+            <Route path="csv-import" element={<CSVImport />} />
             <Route path="papers" element={<PapersList />} />
           </Route>
         </Routes>
