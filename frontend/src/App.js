@@ -9,6 +9,7 @@ import BrandingSettings from "./pages/BrandingSettings";
 import PDFImport from "./pages/PDFImport";
 import PapersList from "./pages/PapersList";
 import ViewPaper from "./pages/ViewPaper";
+import CSVImport from "./pages/CSVImport";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
