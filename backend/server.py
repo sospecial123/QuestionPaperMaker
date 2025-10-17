@@ -345,6 +345,21 @@ async def get_paper(paper_id: str):
     
     return paper
 
+@api_router.put("/papers/{paper_id}", response_model=Paper)
+async def update_paper(paper_id: str, input: PaperCreate):
+    existing = await db.papers.find_one({"id": paper_id})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Paper not found")
+    
+    update_data = input.model_dump()
+    await db.papers.update_one({"id": paper_id}, {"$set": update_data})
+    
+    updated = await db.papers.find_one({"id": paper_id}, {"_id": 0})
+    if isinstance(updated.get('created_at'), str):
+        updated['created_at'] = datetime.fromisoformat(updated['created_at'])
+    
+    return updated
+
 
 # PDF Export Route
 @api_router.get("/papers/{paper_id}/export-pdf")
