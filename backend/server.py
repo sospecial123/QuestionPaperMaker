@@ -312,6 +312,119 @@ async def import_pdf(file: UploadFile = File(...)):
             temp_path.unlink()
 
 
+# CSV Import Route
+@api_router.post("/questions/import-csv")
+async def import_csv(
+    file: UploadFile = File(...),
+    class_level: int = Form(...),
+    subject: str = Form(...)
+):
+    """
+    Upload a CSV file with questions and import them into the question bank
+    """
+    if not file.filename.endswith('.csv'):
+        raise HTTPException(status_code=400, detail="Only CSV files are allowed")
+    
+    # Save uploaded file
+    temp_path = UPLOADS_DIR / f"{uuid.uuid4()}_{file.filename}"
+    with temp_path.open("wb") as buffer:
+        shutil.copyfileobj(file.file, buffer)
+    
+    try:
+        import csv
+        
+        success_count = 0
+        failed_count = 0
+        sample_questions = []
+        
+        # Difficulty mapping
+        difficulty_map = {"Easy": 1, "Average": 2, "Hard": 3, "Very Hard": 4}
+        
+        # Question type mapping
+        qtype_map = {
+            "Short": "Short",
+            "MCQ": "MCQ",
+            "Long": "Long",
+            "FillBlanks": "Fill-in-the-blank",
+            "TrueFalse": "True/False",
+            "Numericals": "Numericals",
+            "Diagram/Construction": "Long"
+        }
+        
+        with temp_path.open('r', encoding='utf-8') as csvfile:
+            reader = csv.DictReader(csvfile)
+            
+            for row in reader:
+                try:
+                    # Build chapter name
+                    chapter_name = f"Chapter {row['chapter_no']}: {row['chapter_title']}"
+                    if row.get('exercise_no'):
+                        chapter_name += f" - Exercise {row['exercise_no']}"
+                    
+                    # Prepare question data
+                    question_dict = {
+                        "class_level": class_level,
+                        "subject": subject,
+                        "chapter": chapter_name,
+                        "topic": row['chapter_title'],
+                        "difficulty": difficulty_map.get(row['difficulty'], 2),
+                        "question_type": qtype_map.get(row['question_type'], "Short"),
+                        "stem": row['statement'].strip(),
+                        "marks": float(row['marks']) if row.get('marks') else 1.0,
+                        "language": "en",
+                        "source_ref": f"PTB {subject} Class {class_level}, {row.get('source_page', '')}"
+                    }
+                    
+                    # Add MCQ choices if present
+                    choices = []
+                    if row.get('option_a'): choices.append(row['option_a'].strip())
+                    if row.get('option_b'): choices.append(row['option_b'].strip())
+                    if row.get('option_c'): choices.append(row['option_c'].strip())
+                    if row.get('option_d'): choices.append(row['option_d'].strip())
+                    if choices:
+                        question_dict["choices"] = choices
+                    
+                    # Add correct answer
+                    question_dict["correct_answer"] = row.get('correct_answer', '').strip() if row.get('correct_answer') else "To be filled by teacher"
+                    
+                    # Add solution hint if present
+                    if row.get('solution_hint'):
+                        question_dict["solution_explanation"] = row['solution_hint'].strip()
+                    
+                    # Create question object and save
+                    question_obj = Question(**question_dict)
+                    doc = question_obj.model_dump()
+                    doc['created_at'] = doc['created_at'].isoformat()
+                    
+                    await db.questions.insert_one(doc)
+                    
+                    success_count += 1
+                    
+                    # Keep first 5 for sample
+                    if len(sample_questions) < 5:
+                        sample_questions.append(question_dict)
+                    
+                except Exception as e:
+                    failed_count += 1
+                    logging.error(f"Error importing question: {str(e)}")
+        
+        return {
+            "success_count": success_count,
+            "failed_count": failed_count,
+            "total": success_count + failed_count,
+            "sample_questions": sample_questions
+        }
+    
+    except Exception as e:
+        logging.error(f"CSV Import Error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"CSV import failed: {str(e)}")
+    
+    finally:
+        # Clean up temp file
+        if temp_path.exists():
+            temp_path.unlink()
+
+
 # Paper Routes
 @api_router.post("/papers", response_model=Paper)
 async def create_paper(input: PaperCreate):
