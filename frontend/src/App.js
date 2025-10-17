@@ -85,6 +85,10 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           <span className="nav-icon">📤</span>
           <span className="nav-text">Import PDF</span>
         </Link>
+        <Link to="/csv-import" className="nav-item" data-testid="nav-csv-import">
+          <span className="nav-icon">📊</span>
+          <span className="nav-text">Import CSV</span>
+        </Link>
         <Link to="/branding" className="nav-item" data-testid="nav-branding">
           <span className="nav-icon">🎨</span>
           <span className="nav-text">Branding</span>
