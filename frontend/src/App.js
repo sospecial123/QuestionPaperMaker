@@ -18,6 +18,7 @@ function App() {
     <div className="App">
       <BrowserRouter>
         <Routes>
+          <Route path="/view-paper/:paperId/:type" element={<ViewPaper />} />
           <Route path="/" element={<MainLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="question-bank" element={<QuestionBank />} />
