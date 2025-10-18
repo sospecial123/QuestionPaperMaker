@@ -59,6 +59,21 @@ const BrandingSettings = () => {
     }
   };
 
+  const handleDelete = async (brandingId) => {
+    if (!window.confirm("Are you sure you want to delete this branding? This action cannot be undone.")) {
+      return;
+    }
+
+    try {
+      await axios.delete(`${API}/branding/${brandingId}`);
+      toast.success("Branding deleted successfully");
+      loadBranding();
+    } catch (error) {
+      console.error("Error deleting branding:", error);
+      toast.error("Failed to delete branding");
+    }
+  };
+
   const handleEdit = (branding) => {
     setEditingId(branding.id);
     setFormData({
