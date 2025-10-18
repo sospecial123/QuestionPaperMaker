@@ -162,9 +162,14 @@ const BrandingSettings = () => {
                   <p><strong>Header Line 4:</strong> {branding.header_line_4 || 'Not set'}</p>
                 </div>
 
-                <button className="btn btn-primary" style={{ width: '100%' }} onClick={() => handleEdit(branding)} data-testid={`edit-branding-${branding.id}`}>
-                  Edit Branding
-                </button>
+                <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+                  <button className="btn btn-primary" style={{ flex: 1 }} onClick={() => handleEdit(branding)} data-testid={`edit-branding-${branding.id}`}>
+                    ✏️ Edit
+                  </button>
+                  <button className="btn btn-danger" style={{ flex: 1 }} onClick={() => handleDelete(branding.id)} data-testid={`delete-branding-${branding.id}`}>
+                    🗑️ Delete
+                  </button>
+                </div>
               </div>
             ))}
           </div>
