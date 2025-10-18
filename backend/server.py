@@ -564,6 +564,13 @@ async def update_branding(branding_id: str, input: BrandingCreate):
     
     return updated
 
+@api_router.delete("/branding/{branding_id}")
+async def delete_branding(branding_id: str):
+    result = await db.branding.delete_one({"id": branding_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Branding not found")
+    return {"message": "Branding deleted successfully"}
+
 
 # File Upload Route (for images/logos)
 @api_router.post("/upload")
