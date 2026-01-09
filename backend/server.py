@@ -627,31 +627,135 @@ def generate_paper_html(paper: dict, branding: dict, answer_key: bool) -> str:
     
     # Header section
     header_html = ""
-    if branding:
-        header_html = f"""
-        <div class="header">
-            {'<img src="' + branding.get('logo_url', '') + '" class="logo" />' if branding.get('logo_url') else ''}
-            <h1 class="school-name">{branding.get('school_name', '')}</h1>
-            <p class="school-address">{branding.get('school_address', '')}</p>
-            <div class="exam-info">
-                <p>{branding.get('header_line_1', paper.get('exam_name', ''))}</p>
-                <p>{branding.get('header_line_2', f"Class {paper.get('class_level', '')}")}</p>
-                <p>{branding.get('header_line_3', f"Total Marks: {paper.get('total_marks', '')} | Time: {paper.get('duration_minutes', '')} minutes")}</p>
-                <p>{branding.get('header_line_4', datetime.now().strftime('%d-%m-%Y'))}</p>
+    
+    # For answer keys, create a custom header with marks grid
+    if answer_key:
+        # Collect all questions with their marks
+        all_questions = []
+        question_counter = 1
+        for section in paper.get('sections', []):
+            for question in section.get('questions', []):
+                all_questions.append({
+                    'number': question_counter,
+                    'marks': question.get('marks', 1)
+                })
+                question_counter += 1
+        
+        # Generate marks grid
+        marks_grid_html = """
+        <div class="marks-grid-container">
+            <table class="marks-grid">
+                <thead>
+                    <tr class="grid-header-row">
+        """
+        
+        # Row 1: Question numbers
+        for q in all_questions:
+            marks_grid_html += f'<th class="grid-cell">Q{q["number"]}</th>'
+        marks_grid_html += '<th class="grid-cell total-cell">Total</th>'
+        marks_grid_html += '</tr></thead><tbody><tr class="grid-marks-row">'
+        
+        # Row 2: Marks per question
+        for q in all_questions:
+            marks_grid_html += f'<td class="grid-cell marks-cell">[{int(q["marks"]) if q["marks"].is_integer() else q["marks"]}]</td>'
+        marks_grid_html += f'<td class="grid-cell marks-cell total-cell">[{int(paper.get("total_marks", 0)) if isinstance(paper.get("total_marks"), float) and paper.get("total_marks").is_integer() else paper.get("total_marks", 0)}]</td>'
+        marks_grid_html += '</tr><tr class="grid-obtained-row">'
+        
+        # Row 3: Marks obtained (blank for teacher to fill)
+        for q in all_questions:
+            marks_grid_html += '<td class="grid-cell obtained-cell">&nbsp;</td>'
+        marks_grid_html += '<td class="grid-cell obtained-cell total-cell">&nbsp;</td>'
+        marks_grid_html += '</tr></tbody></table></div>'
+        
+        # Build answer key header with school details and marks grid
+        logo_html = ""
+        if branding and branding.get('logo_url'):
+            logo_html = f'<img src="{branding.get("logo_url")}" class="logo" />'
+        
+        if branding:
+            header_html = f"""
+            <div class="answer-key-header">
+                <div class="header-top">
+                    {logo_html}
+                    <div class="school-info">
+                        <h1 class="school-name">{branding.get('school_name', '')}</h1>
+                        <p class="school-address">{branding.get('school_address', '')}</p>
+                    </div>
+                </div>
+                <div class="paper-info">
+                    <table class="info-table">
+                        <tr>
+                            <td><strong>Subject:</strong> {paper.get('subject', '')}</td>
+                            <td><strong>Class:</strong> {paper.get('class_level', '')}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Exam:</strong> {paper.get('exam_name', '')}</td>
+                            <td><strong>Date:</strong> {datetime.now().strftime('%d-%m-%Y')}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total Marks:</strong> {paper.get('total_marks', '')}</td>
+                            <td><strong>Duration:</strong> {paper.get('duration_minutes', '')} minutes</td>
+                        </tr>
+                    </table>
+                </div>
+                <h2 class="marks-grid-title">Teacher Marking Grid</h2>
+                {marks_grid_html}
             </div>
-        </div>
-        <hr />
-        """
+            <hr class="header-separator" />
+            """
+        else:
+            header_html = f"""
+            <div class="answer-key-header">
+                <div class="header-top">
+                    <h1 class="school-name">{paper.get('exam_name', 'Examination')}</h1>
+                </div>
+                <div class="paper-info">
+                    <table class="info-table">
+                        <tr>
+                            <td><strong>Subject:</strong> {paper.get('subject', '')}</td>
+                            <td><strong>Class:</strong> {paper.get('class_level', '')}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Date:</strong> {datetime.now().strftime('%d-%m-%Y')}</td>
+                            <td><strong>Duration:</strong> {paper.get('duration_minutes', '')} minutes</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><strong>Total Marks:</strong> {paper.get('total_marks', '')}</td>
+                        </tr>
+                    </table>
+                </div>
+                <h2 class="marks-grid-title">Teacher Marking Grid</h2>
+                {marks_grid_html}
+            </div>
+            <hr class="header-separator" />
+            """
     else:
-        header_html = f"""
-        <div class="header">
-            <h1>{paper.get('exam_name', 'Examination')}</h1>
-            <p>Class {paper.get('class_level', '')} - {paper.get('subject', '')}</p>
-            <p>Total Marks: {paper.get('total_marks', '')} | Time: {paper.get('duration_minutes', '')} minutes</p>
-            <p>Date: {datetime.now().strftime('%d-%m-%Y')}</p>
-        </div>
-        <hr />
-        """
+        # Regular question paper header (without marks grid)
+        if branding:
+            header_html = f"""
+            <div class="header">
+                {'<img src="' + branding.get('logo_url', '') + '" class="logo" />' if branding.get('logo_url') else ''}
+                <h1 class="school-name">{branding.get('school_name', '')}</h1>
+                <p class="school-address">{branding.get('school_address', '')}</p>
+                <div class="exam-info">
+                    <p>{branding.get('header_line_1', paper.get('exam_name', ''))}</p>
+                    <p>{branding.get('header_line_2', f"Class {paper.get('class_level', '')}")}</p>
+                    <p>{branding.get('header_line_3', f"Total Marks: {paper.get('total_marks', '')} | Time: {paper.get('duration_minutes', '')} minutes")}</p>
+                    <p>{branding.get('header_line_4', datetime.now().strftime('%d-%m-%Y'))}</p>
+                </div>
+            </div>
+            <hr />
+            """
+        else:
+            header_html = f"""
+            <div class="header">
+                <h1>{paper.get('exam_name', 'Examination')}</h1>
+                <p>Class {paper.get('class_level', '')} - {paper.get('subject', '')}</p>
+                <p>Total Marks: {paper.get('total_marks', '')} | Time: {paper.get('duration_minutes', '')} minutes</p>
+                <p>Date: {datetime.now().strftime('%d-%m-%Y')}</p>
+            </div>
+            <hr />
+            """
     
     # Build sections
     sections_html = ""
@@ -752,6 +856,12 @@ def get_pdf_css() -> str:
         margin: 15px 0;
     }
     
+    .header-separator {
+        border: none;
+        border-top: 3px double #000;
+        margin: 20px 0;
+    }
+    
     .paper-title {
         text-align: center;
         font-size: 16pt;
@@ -818,6 +928,135 @@ def get_pdf_css() -> str:
         margin-top: 5px;
         border-left: 3px solid #2196F3;
         font-size: 11pt;
+    }
+    
+    /* Answer Key Header Styles */
+    .answer-key-header {
+        margin-bottom: 25px;
+        page-break-inside: avoid;
+        page-break-after: avoid;
+    }
+    
+    .answer-key-header .header-top {
+        text-align: center;
+        margin-bottom: 15px;
+        position: relative;
+    }
+    
+    .answer-key-header .logo {
+        display: block;
+        margin: 0 auto 10px auto;
+    }
+    
+    .answer-key-header .school-info {
+        text-align: center;
+    }
+    
+    .answer-key-header .school-name {
+        font-size: 20pt;
+        font-weight: bold;
+        margin: 5px 0;
+        color: #1a1a1a;
+    }
+    
+    .answer-key-header .school-address {
+        font-size: 11pt;
+        margin: 5px 0;
+        color: #444;
+    }
+    
+    .answer-key-header .paper-info {
+        margin: 15px 0;
+        padding: 10px;
+        background-color: #f8f8f8;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .info-table td {
+        padding: 5px 10px;
+        font-size: 11pt;
+    }
+    
+    .info-table strong {
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .marks-grid-title {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin: 15px 0 10px 0;
+        color: #2c3e50;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .marks-grid-container {
+        margin: 15px 0;
+        overflow-x: auto;
+        page-break-inside: avoid;
+    }
+    
+    .marks-grid {
+        width: 100%;
+        border-collapse: collapse;
+        border: 2px solid #000;
+        margin: 0 auto;
+        font-size: 10pt;
+    }
+    
+    .marks-grid th,
+    .marks-grid td {
+        border: 1px solid #333;
+        padding: 8px 4px;
+        text-align: center;
+        min-width: 35px;
+    }
+    
+    .marks-grid .grid-header-row th {
+        background-color: #34495e;
+        color: white;
+        font-weight: bold;
+        font-size: 10pt;
+        padding: 10px 4px;
+    }
+    
+    .marks-grid .grid-marks-row td {
+        background-color: #ecf0f1;
+        font-weight: bold;
+        font-size: 9pt;
+        color: #555;
+    }
+    
+    .marks-grid .grid-obtained-row td {
+        background-color: white;
+        height: 35px;
+        font-size: 11pt;
+    }
+    
+    .marks-grid .total-cell {
+        background-color: #3498db !important;
+        color: white !important;
+        font-weight: bold;
+        min-width: 50px;
+    }
+    
+    .marks-grid .grid-marks-row .total-cell {
+        background-color: #2980b9 !important;
+        color: white !important;
+    }
+    
+    .marks-grid .grid-obtained-row .total-cell {
+        background-color: #e8f4f8 !important;
+        color: #000 !important;
+        border: 2px solid #2980b9 !important;
     }
     """
 
